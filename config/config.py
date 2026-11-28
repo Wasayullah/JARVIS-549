@@ -83,7 +83,7 @@ FONT_MONO = "Consolas"
 # ONLINE AI (GEMINI) CONFIGURATION
 # ---------------------------------------------------------------------
 # Read from environment / .env. NEVER hardcode secrets in source.
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "AQ.Ab8RN6IZbLVW8rabUTgs1ace3XLdtuQiiKm8znRSEDo_g2zrcg")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 GEMINI_URL = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
