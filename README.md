@@ -271,6 +271,10 @@ The built-in commands (time, weather, Wikipedia, websites, apps, jokes, …) wor
 
 3. Restart the assistant. The key is loaded automatically at startup.
 
+   New keys start with `AQ.` (auth key) — that format is supported. A 401 with
+   `ACCESS_TOKEN_TYPE_UNSUPPORTED` means the key itself was blocked/revoked
+   (commonly because it was committed to Git or left dormant). Create a new one.
+
 > You can also set a real environment variable
 > (`$env:GEMINI_API_KEY=...` in PowerShell, or `export GEMINI_API_KEY=...`
 > on macOS/Linux), which takes priority over `.env`. The model is configurable
@@ -452,6 +456,7 @@ environment — keys are never baked into source.
 | “Voice unavailable” / mic does not work   | Set your microphone as the **default input device** in Windows Sound settings; check the app isn’t muted. |
 | TTS silent                                | pyttsx3 SAPI5 needs Windows audio output; toggle **TTS: ON**. The engine is created fresh per utterance on a dedicated thread. |
 | Free-form chat says no Gemini key         | Add `GEMINI_API_KEY` to `.env` or environment (see above). |
+| "Gemini rejected the API key (HTTP 401)"  | The key is revoked/expired/dormant or was flagged as leaked. Generate a new key in AI Studio, put it in `.env`, and restart. Keys committed to Git are blocked by Google. |
 | Weather/Wikipedia fail                    | They require internet; replace the sample weather key with your own OpenWeatherMap key if it is revoked. |
 | “Goodbye” was cut off                     | Fixed — the app now waits for the goodbye sentence to finish speaking before exiting. |
 | `shutdown`/`restart` not supported        | Power actions are Windows-only.                             |
@@ -470,6 +475,5 @@ environment — keys are never baked into source.
 OpenWeatherMap, Google Cloud Speech, `pyttsx3` SAPI5, and the Python standard
 library + the packages in `requirements.txt`.
 
-This project is provided as-is. Example and sample API keys are included only
-for local experimentation; replace them with your own keys before wider
-distribution.
+This project is provided as-is. No API keys are included; add your own to
+`.env` (git-ignored) as described above. Never commit keys to source control.

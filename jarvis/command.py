@@ -84,11 +84,17 @@ def process_command(raw_command: str, username: str) -> str:
             return basic
         return ai_engine.get_ai_response(raw_command, username)
 
-    # --- time / date ---
-    if ("what" in cmd and "time" in cmd) or cmd == "time":
-        return time_date.get_time()
-    if ("what" in cmd and "date" in cmd) or cmd == "date":
-        return time_date.get_date()
+    # --- time / date (live local clock, no network / AI needed) ---
+    # Handles "time", "what time is it", "tell me the real time",
+    # "current/live/global time", "time in Karachi", "today's date", etc.
+    wants_time = time_date.is_time_request(cmd)
+    wants_date = time_date.is_date_request(cmd)
+    if wants_time and wants_date:
+        return time_date.get_date_and_time(time_date.extract_zone_key(cmd))
+    if wants_time:
+        return time_date.answer_time(cmd)
+    if wants_date:
+        return time_date.answer_date(cmd)
 
     # --- wikipedia ---
     if "wikipedia" in cmd:

@@ -8,6 +8,7 @@ pyperclip>=1.8.0        # clipboard read (optional)
 sounddevice>=0.4.6      # microphone recording for voice input
 SpeechRecognition>=3.10.0  # speech-to-text via Google API
 numpy>=1.24.0           # audio data handling
+tzdata>=2023.3          # IANA timezones on Windows (time in Karachi/London/etc.)
 
 # --- Optional / convenience (used by the original project) ---
 # customtkinter>=5.2.2   # alternative UI toolkit (not required for v3)
