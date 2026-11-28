@@ -355,7 +355,7 @@ def open_chrome():
     path = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
     os.startfile(path)
 def open_python():
-    path = r"C:\Users\Asad\AppData\Local\Programs\Python\Python314\python.exe"
+    path = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "Python", "Python314", "python.exe")
     os.startfile(path)
 def open_python_idle():
     import os

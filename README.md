@@ -9,7 +9,7 @@ in pure Tkinter. It combines a rich local rule-based brain, online skills
 **voice input & speech output**, persistent user memory, and an optional
 **Google Gemini** brain for free-form conversation.
 
-> Built and engineered by **Mohammad Wasayullah**, **Muhammad Azhan Baig**, and **Muhammad Asad**.
+> Built and engineered by **Mohammad Wasayullah**.
 
 ---
 
@@ -27,10 +27,9 @@ in pure Tkinter. It combines a rich local rule-based brain, online skills
 10. [Voice, Speech & the Ambient Mode](#voice-speech--the-ambient-mode)
 11. [Memory & User Profiles](#memory--user-profiles)
 12. [Architecture](#architecture)
-13. [Developer Tooling](#developer-tooling)
-14. [Packaging (PyInstaller)](#packaging-pyinstaller)
-15. [Troubleshooting](#troubleshooting)
-16. [License & Credits](#license--credits)
+13. [Packaging (PyInstaller)](#packaging-pyinstaller)
+14. [Troubleshooting](#troubleshooting)
+15. [License & Credits](#license--credits)
 
 ---
 
@@ -125,7 +124,7 @@ in pure Tkinter. It combines a rich local rule-based brain, online skills
 ## Project Structure
 
 ```
-J-549-azhan-branch/
+Jarvis-549/
 ├── run.py                        # main GUI launcher (from anywhere)
 ├── main.py                       # thin compatibility launcher
 ├── gear_run.py                   # voice-only ambient gear launcher
@@ -463,11 +462,9 @@ environment — keys are never baked into source.
 
 ## License & Credits
 
-**Developers / creators:**
+**Developer / creator:**
 
 - **Mohammad Wasayullah**
-- **Muhammad Azhan Baig**
-- **Muhammad Asad**
 
 **Powered by:** Google Gemini (optional), Wikipedia REST & MediaWiki APIs,
 OpenWeatherMap, Google Cloud Speech, `pyttsx3` SAPI5, and the Python standard

@@ -147,12 +147,12 @@ CHAT_RULES = {
     "good afternoon": ["Good afternoon! How can I help?"],
     "good evening": ["Good evening! What can I do for you?"],
     "how are you": ["I'm running perfectly and ready to assist you."],
-    "who are you": ["I'm JARVIS, your intelligent AI assistant created by Mohammad Wasayullah, Muhammad Azhan Baig, and Muhammad Asad."],
+    "who are you": ["I'm JARVIS, your intelligent AI assistant created by Mohammad Wasayullah."],
     "what can you do": ["I can open apps/websites, search Wikipedia, play YouTube/Spotify, check weather, "
                         "take screenshots, calculate math, tell jokes, search Google, check system info, "
                         "and chat using AI."],
-    "who created you": ["I was created and developed by Mohammad Wasayullah, Muhammad Azhan Baig, and Muhammad Asad."],
-    "tell me about your developer": ["My developers, Mohammad Wasayullah, Muhammad Azhan Baig, and Muhammad Asad, are software engineers specializing "
+    "who created you": ["I was created and developed by Mohammad Wasayullah."],
+    "tell me about your developer": ["My developer, Mohammad Wasayullah, is a software engineer specializing "
                                      "in AI systems, web development, and automation."],
     "thank you": ["You're welcome!", "Happy to help!"],
     "thanks": ["You're welcome!", "Anytime!"],

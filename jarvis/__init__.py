@@ -10,4 +10,4 @@ A modular package:
 """
 
 __version__ = "3.0.0"
-__author__ = "Mohammad Wasayullah, Muhammad Azhan Baig and Muhammad Asad"
+__author__ = "Mohammad Wasayullah"

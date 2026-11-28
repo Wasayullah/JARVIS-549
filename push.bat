@@ -1,5 +1,5 @@
 @echo off
-cd /d "C:\Users\DELL\Documents\GitHub\J-549-azhan-branch"
+cd /d "C:\Users\DELL\Documents\GitHub\Jarvis-Final"
 
 :loop
 git add .
