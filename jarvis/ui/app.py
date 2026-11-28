@@ -1205,7 +1205,7 @@ class JarvisApp:
             gx + 16,
             621,
             anchor="w",
-            text="Gemini" + (" Online" if gem_ok else " Offline"),
+            text="Gemini Ready" if gem_ok else "Offline Brain",
             fill=theme.MUTED,
             font=theme.STATUS,
             tags="statics",

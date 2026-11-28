@@ -8,8 +8,8 @@ import random
 import re
 import requests
 
-from config import config
-from jarvis import memory
+from config import config, profile
+from jarvis import memory, offline_brain
 from jarvis.skills import time_date
 
 # One-time startup cleanup of stale "I have no live data" chat history.
@@ -45,7 +45,9 @@ You are an advanced AI assistant created and developed by Mohammad Wasayullah.
 Your name is "JARVIS". Never mention any underlying model provider.
 Be concise, clear, and professional. Think step by step. When giving code,
 include comments and best practices.
-Always address the user by their own name. Never call the user by a different name.
+Never call the user by a different name. Use the user's name only when it feels
+natural (for example, a greeting). Do NOT start every reply with "Hello",
+"Hi", or the user's name -- just answer directly.
 
 You are given the current local and UTC date/time in the live context below.
 Use it directly. NEVER claim you lack access to real-time data, live web data,
@@ -63,10 +65,14 @@ def build_system_prompt(role: str, username: str = "") -> str:
                    "Be technical and direct, like a co-developer.\n")
     else:
         if name:
-            prompt += f"\nThe user's name is {name}. Be polite, simple, and helpful.\n"
+            prompt += (f"\nThe user's name is {name}. Be polite, simple, and helpful. "
+                       "Don't repeat their name in every answer.\n")
         else:
             prompt += "\nThe user is a normal user. Be polite, simple, and helpful.\n"
     prompt += f"\nLIVE CONTEXT (always current, trust this): {time_date.live_context()}\n"
+    # Give Gemini the creator's full, verified digital profile so it never
+    # has to guess links, portfolio details or the creator's significance.
+    prompt += "\n" + profile.profile_context() + "\n"
     return prompt
 
 
@@ -84,6 +90,17 @@ _STALE_ANSWER_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Old cached replies that opened with "Hello <Name>," should not keep doing so.
+_GREETING_PREFIX_RE = re.compile(
+    r"^\s*(?:[Hh]ello|[Hh]i|[Hh]ey)[,]?\s+"
+    r"(?:[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)[,]\s*"
+)
+
+
+def _strip_greeting(text: str) -> str:
+    cleaned = _GREETING_PREFIX_RE.sub("", text, count=1).strip()
+    return cleaned or text
+
 
 def _cached_answer(user_input: str, username: str) -> str:
     """Look up a previously stored Q&A from memory that matches the input,
@@ -92,18 +109,35 @@ def _cached_answer(user_input: str, username: str) -> str:
     if time_date.is_time_request(user_input) or time_date.is_date_request(user_input):
         return ""
     try:
-        profile = memory.get_user_profile(username)
+        user_profile = memory.get_user_profile(username)
     except Exception:
         return ""
     q = " ".join(user_input.lower().split())
-    for turn in profile.get("history", []):
+    for turn in user_profile.get("history", []):
         stored_q = " ".join(str(turn.get("user", "")).lower().split())
         answer = str(turn.get("ai", ""))
         if stored_q and (stored_q == q or q in stored_q or stored_q in q):
             if _STALE_ANSWER_RE.search(answer):
                 continue
-            return answer
+            return _strip_greeting(answer)
     return ""
+
+
+def _offline_response(
+    user_input: str,
+    username: str,
+    mode: str = "offline",
+    cached: str = "",
+    note: str = "",
+) -> str:
+    """Answer without the network, optionally adding an explanation."""
+    if cached:
+        reply = cached + "\n\n(Answered from memory while offline.)"
+    else:
+        reply = offline_brain.answer(user_input, username, mode)
+    if note:
+        reply += "\n\n" + note
+    return reply
 
 
 def get_ai_response(user_input: str, username: str) -> str:
@@ -114,16 +148,19 @@ def get_ai_response(user_input: str, username: str) -> str:
     if time_date.is_date_request(user_input):
         return time_date.answer_date(user_input)
 
-    if not config.GEMINI_API_KEY:
-        return ("I don't have a Gemini API key configured. Set the GEMINI_API_KEY "
-                "environment variable and restart me, or ask a built-in command like "
-                "time, date, weather, or wikipedia.")
+    # Authoritative, offline-safe answers about the creator's digital presence.
+    profile_answer = profile.answer_question(user_input)
+    if profile_answer:
+        return profile_answer
 
     cached = _cached_answer(user_input, username)
+    if not config.GEMINI_API_KEY:
+        return _offline_response(user_input, username, "offline", cached)
+
     try:
-        profile = memory.get_user_profile(username)
-        history = profile["history"][-config.GEMINI_HISTORY_TURNS:]
-        role = profile["role"]
+        user_profile = memory.get_user_profile(username)
+        history = user_profile["history"][-config.GEMINI_HISTORY_TURNS:]
+        role = user_profile["role"]
         system_prompt = build_system_prompt(role, username)
 
         contents = []
@@ -140,9 +177,9 @@ def get_ai_response(user_input: str, username: str) -> str:
                 "contents": contents,
                 "generationConfig": {"maxOutputTokens": config.GEMINI_MAX_OUTPUT_TOKENS},
             },
-            # Timeout intentionally commented out -- the gemini-3.6-flash
-            # thinking model can take 30-60s. We wait for the full reply.
-            # timeout=config.GEMINI_TIMEOUT,
+            # Fail fast if there is no connection, but allow a long read for
+            # thinking-model replies once connected.
+            timeout=config.GEMINI_TIMEOUT,
         )
 
         if response.status_code != 200:
@@ -163,53 +200,53 @@ def get_ai_response(user_input: str, username: str) -> str:
                 )
                 if reason:
                     hint += f" [reason: {reason}]"
-                if cached:
-                    return cached + f"\n\n(Note: Gemini rejected the key. {hint})"
-                return f"Gemini rejected the API key (HTTP {response.status_code}). {hint}"
+                note = f"Gemini rejected the API key (HTTP {response.status_code}). {hint}"
+                return _offline_response(user_input, username, "offline", cached, note)
             if response.status_code == 400:
-                if cached:
-                    return cached + ("\n\n(Note: Gemini rejected the request (HTTP "
-                                     "400), so I answered from our earlier "
-                                     "conversation instead.)")
-                return ("Gemini couldn't accept my request (HTTP 400): "
+                note = ("Gemini couldn't accept my request (HTTP 400): "
                         f"{detail} Check the model name and request format.")
+                return _offline_response(user_input, username, "offline", cached, note)
             if response.status_code == 429:
-                return "I'm being rate-limited by Gemini right now -- try again in a moment."
-            return f"Gemini error (HTTP {response.status_code}): {detail}"
+                return _offline_response(
+                    user_input, username, "unreachable", cached,
+                    "Gemini is rate-limiting me right now -- try again in a moment.",
+                )
+            return _offline_response(
+                user_input, username, "unreachable", cached,
+                f"Gemini error (HTTP {response.status_code}): {detail}",
+            )
 
         try:
             data = response.json()
         except ValueError:
-            return cached or "Gemini sent back a malformed response. Please try again."
+            return _offline_response(
+                user_input, username, "unreachable", cached,
+                "Gemini sent back a malformed response.",
+            )
 
         candidates = data.get("candidates") or []
         if not candidates:
             feedback = data.get("promptFeedback", {})
             reason = feedback.get("blockReason", "no candidates returned")
-            return (cached or f"Gemini didn't return a reply ({reason}). Try rephrasing.")
+            return _offline_response(
+                user_input, username, "unreachable", cached,
+                f"Gemini didn't return a reply ({reason}).",
+            )
 
         parts = candidates[0].get("content", {}).get("parts", [])
         ai_reply = "".join(p.get("text", "") for p in parts).strip()
         if not ai_reply:
-            return cached or "I don't have a response for that."
+            return _offline_response(user_input, username, "unreachable", cached)
 
         memory.update_memory(username, user_input, ai_reply)
         return ai_reply
 
     except requests.exceptions.Timeout:
-        if cached:
-            return cached + ("\n\n(Note: Gemini timed out, so I answered from "
-                             "our earlier conversation instead.)")
-        return ("I couldn't reach Gemini in time (it took too long). Please "
-                "try again in a moment, or ask a built-in command like time, "
-                "date, weather, or wikipedia.")
+        return _offline_response(user_input, username, "unreachable", cached)
     except requests.exceptions.ConnectionError:
-        if cached:
-            return cached + ("\n\n(Note: Gemini was unreachable, so I answered "
-                             "from our earlier conversation instead.)")
-        return "Can't reach Gemini -- check your internet, or ask a built-in command."
-    except Exception as e:
-        if cached:
-            return cached + ("\n\n(Note: I couldn't reach Gemini, so I answered "
-                             "from our earlier conversation instead.)")
-        return f"Something went wrong: {e}"
+        return _offline_response(user_input, username, "unreachable", cached)
+    except Exception:
+        return _offline_response(
+            user_input, username, "unreachable", cached,
+            "Something went wrong reaching Gemini; I answered offline instead.",
+        )

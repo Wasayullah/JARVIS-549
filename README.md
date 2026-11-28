@@ -282,6 +282,54 @@ The built-in commands (time, weather, Wikipedia, websites, apps, jokes, …) wor
 
 ---
 
+## Works Offline Too
+
+JARVIS always responds, even with no internet or no Gemini key:
+
+- **Local skills** — time/date (with world timezones), maths, system/battery
+  info, local IP/hostname, screenshots, timers, clipboard, app and website
+  launching, jokes and motivation.
+- **Offline brain** — identity/creator/capability questions, a small built-in
+  FAQ (stable facts), and previous answers recalled from local memory.
+- **Honest limits** — weather, Wikipedia and free-form Gemini chat say they
+  need a connection instead of inventing live data.
+
+Gemini requests use a 5-second connect timeout, so an offline machine falls
+back immediately rather than hanging. The status chip reads **Gemini Ready**
+when a key is configured, **Offline Brain** otherwise.
+
+---
+
+## Knows Its Creator
+
+JARVIS ships with a verified public profile of its creator, Mohammad
+Wasayullah, in `config/profile.py`. It is available offline and is also injected
+into Gemini's system prompt, so answers about links, projects and background
+stay consistent online and off.
+
+Public links: [portfolio](https://wasayullah.vercel.app),
+[second portfolio](https://wasay549.vercel.app),
+[GitHub](https://github.com/Wasayullah),
+[LinkedIn](https://www.linkedin.com/in/mohammad-wasay-ullah-a8805b3a7/),
+[Instagram](https://www.instagram.com/wasayullah._.mohammad/),
+[Facebook](https://www.facebook.com/profile.php?id=61579502534761),
+[X](https://x.com/WasayUllah369),
+[Stack Overflow](https://stackoverflow.com/users/33022748/mohammad-wasayullah),
+[CV](https://flowcv.com/resume/sifp738b2vg3) and
+`wasayullahmohammad@gmail.com`.
+
+Try: "who made you", "tell me about your creator", "what's my digital
+presence", "show me all my links", "open my portfolio", "share your LinkedIn
+link", "what's my GitHub".
+
+JARVIS remembers your name but doesn't repeat it in every reply — greetings
+happen naturally, not as a prefix on every answer.
+
+To add or change a link or project, edit `LINKS` / `PROJECTS` in
+`config/profile.py`.
+
+---
+
 ## Configuration
 
 Everything central lives in `config/config.py`:
@@ -292,6 +340,7 @@ Everything central lives in `config/config.py`:
 | `GEMINI_MODEL`        | Model used (default `gemini-3.5-flash-lite`)        | `GEMINI_MODEL` env or `.env`        |
 | `GEMINI_MAX_OUTPUT_TOKENS`| Max tokens per reply (4096)                     | edit config                         |
 | `GEMINI_HISTORY_TURNS`| Conversation turns sent to Gemini (6)              | edit config                         |
+| `GEMINI_TIMEOUT`      | (connect, read) timeout; fast offline fallback      | edit config                         |
 | `WEATHER_API_KEY`     | OpenWeatherMap key (public sample is built-in)      | `WEATHER_API_KEY` env or config     |
 | `MEMORY_FILE`         | User-profile store (`data/memory.json`)             | edit config                         |
 | `SCREENSHOTS_DIR`     | Screenshot output folder (`screenshots/`)           | edit config                         |

@@ -81,13 +81,17 @@ def get_battery_info() -> str:
 # ---------------------------------------------------------------------
 def get_ip_address() -> str:
     import requests
+    hostname = socket.gethostname()
     try:
-        ip = requests.get("https://api.ipify.org", timeout=5).text
-        hostname = socket.gethostname()
         local_ip = socket.gethostbyname(hostname)
-        return f"Public IP: {ip}\nLocal IP: {local_ip}\nHostname: {hostname}"
     except Exception:
-        return "Couldn't fetch IP address."
+        local_ip = "unavailable"
+    try:
+        public_ip = requests.get("https://api.ipify.org", timeout=5).text.strip()
+        public = f"Public IP: {public_ip}"
+    except Exception:
+        public = "Public IP: unavailable (offline)"
+    return f"{public}\nLocal IP: {local_ip}\nHostname: {hostname}"
 
 
 # ---------------------------------------------------------------------

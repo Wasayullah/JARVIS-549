@@ -97,9 +97,9 @@ GEMINI_URL = (
 )
 GEMINI_MAX_OUTPUT_TOKENS = 4096
 GEMINI_HISTORY_TURNS = 6
-# Request timeout commented out -- the gemini-3.6-flash thinking model can
-# take 30-60s to answer, so we wait as long as needed for the full reply.
-# GEMINI_TIMEOUT = 20
+# (connect timeout, read timeout): fail fast when offline, but give thinking
+# models up to a minute once connected.
+GEMINI_TIMEOUT = (5, 60)
 
 # Third-party service keys (apply for your own if these are revoked)
 WEATHER_API_KEY = "93bfe1ab6970ccb5b0be5ebe2e11be53"
@@ -158,6 +158,12 @@ CHAT_RULES = {
                         "take screenshots, calculate math, tell jokes, search Google, check system info, "
                         "and chat using AI."],
     "who created you": ["I was created and developed by Mohammad Wasayullah."],
+    "who made you": ["I was created and developed by Mohammad Wasayullah."],
+    "who developed you": ["I was created and developed by Mohammad Wasayullah."],
+    "how old are you": ["I don't have an age like a person. I'm the JARVIS project created by Mohammad Wasayullah."],
+    "are you human": ["I'm an AI assistant, not a person -- but I'm always here to help."],
+    "what is your purpose": ["My purpose is to be a helpful, private desktop assistant."],
+    "where are you": ["I run locally on this computer as a desktop assistant."],
     "tell me about your developer": ["My developer, Mohammad Wasayullah, is a software engineer specializing "
                                      "in AI systems, web development, and automation."],
     "thank you": ["You're welcome!", "Happy to help!"],

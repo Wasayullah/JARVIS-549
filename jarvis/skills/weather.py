@@ -21,5 +21,8 @@ def get_weather(city: str) -> str:
         wind = data.get("wind", {}).get("speed", "?")
         return (f"{city.title()}: {temp}C (feels {feels}C), {desc}. "
                 f"Humidity {humidity}%, wind {wind} m/s.")
+    except requests.exceptions.RequestException:
+        return ("I can't get live weather without an internet connection, "
+                f"{city.title()}. Try again when you're online.")
     except Exception:
-        return "I couldn't fetch the weather right now."
+        return f"I couldn't read the weather response for '{city}' right now."

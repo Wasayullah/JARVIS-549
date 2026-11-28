@@ -61,6 +61,7 @@ def search_wikipedia(query: str) -> str:
                 return "That's ambiguous -- could you be more specific?"
         return _first_two_sentences(summary)
     except requests.exceptions.RequestException:
-        return "I'm having trouble reaching the internet right now."
-    except Exception as e:
-        return f"Wikipedia error: {e}"
+        return ("Wikipedia needs an internet connection, which isn't available "
+                "right now. Try again when you're online.")
+    except Exception:
+        return f"I couldn't look '{query}' up on Wikipedia right now."

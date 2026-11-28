@@ -5,7 +5,7 @@ import re
 import webbrowser
 from websites import websites
 
-from config import config
+from config import config, profile
 from jarvis import ai_engine
 from jarvis.skills import (
     apps, media, system_utils, time_date, weather, websites_skill, wikipedia_search,
@@ -96,6 +96,11 @@ def process_command(raw_command: str, username: str) -> str:
     if wants_date:
         return time_date.answer_date(cmd)
 
+    # --- creator's digital profile (answers before generic site shortcuts) ---
+    profile_answer = profile.answer_question(raw_command)
+    if profile_answer:
+        return profile_answer
+
     # --- wikipedia ---
     if "wikipedia" in cmd:
         query = re.sub(r"wikipedia", "", raw_command, flags=re.IGNORECASE).strip()
@@ -179,6 +184,17 @@ def process_command(raw_command: str, username: str) -> str:
     # --- clipboard ---
     if "clipboard" in cmd or "paste" in cmd:
         return system_utils.get_clipboard()
+
+    # --- open one of the creator's own links ("open my portfolio") ---
+    if re.match(r"^(?:open|launch|visit|go to|take me to)\b", cmd):
+        match = profile.find_link(cmd)
+        if match and re.search(r"\b(?:my|your|wasay|creator'?s)\b", cmd):
+            _key, info = match
+            target = info["url"]
+            if "@" in target and "://" not in target:
+                target = "mailto:" + target
+            webbrowser.open(target)
+            return f"Opening {info['label']}: {info['url']}"
 
     # --- open <app> FIRST (before website matching to avoid conflicts) ---
     for keyword, app in config.APP_KEYWORDS.items():
